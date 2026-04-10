@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Cryptography Algorithms</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: #0b0b0b;
+    color: white;
+}
+
+/* ===== SOLAR SYSTEM ===== */
+.solar-system {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+}
+
+.sun {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 70px;
+    height: 70px;
+    background: radial-gradient(circle, #ffd700, #ff8c00);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 40px #ffae00;
+}
+
+.orbit {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    border: 1px dashed rgba(255,255,255,0.08);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.planet {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    border-radius: 50%;
+}
+
+.p1 { width: 8px; height: 8px; background: #00d4ff; animation: orbit1 8s linear infinite; }
+.p2 { width: 10px; height: 10px; background: #ff4d4d; animation: orbit2 12s linear infinite; }
+.p3 { width: 12px; height: 12px; background: #00ff88; animation: orbit3 16s linear infinite; }
+.p4 { width: 14px; height: 14px; background: white; animation: orbit4 20s linear infinite; }
+
+@keyframes orbit1 { from { transform: rotate(0deg) translateX(100px);} to { transform: rotate(360deg) translateX(100px);} }
+@keyframes orbit2 { from { transform: rotate(0deg) translateX(150px);} to { transform: rotate(360deg) translateX(150px);} }
+@keyframes orbit3 { from { transform: rotate(0deg) translateX(200px);} to { transform: rotate(360deg) translateX(200px);} }
+@keyframes orbit4 { from { transform: rotate(0deg) translateX(260px);} to { transform: rotate(360deg) translateX(260px);} }
+
+/* ===== STARS ===== */
+.star {
+    position: fixed;
+    width: 2px;
+    height: 2px;
+    background: white;
+    opacity: 0.6;
+    animation: twinkle 2s infinite alternate;
+    z-index: -1;
+}
+@keyframes twinkle { from { opacity: 0.2; } to { opacity: 1; } }
+
+/* ===== ORIGINAL UI ===== */
+.home { display:flex; flex-direction:column; gap:20px; padding:20px; }
+
+.card {
+    padding:25px;
+    border-radius:15px;
+    background:rgba(255,255,255,0.05);
+    backdrop-filter:blur(15px);
+    cursor:pointer;
+    transition:0.3s;
+}
+.card:hover { transform:scale(1.05); }
+
+.container {
+    max-width:520px;
+    margin:auto;
+    padding:20px;
+    border-radius:15px;
+    background:rgba(255,255,255,0.05);
+    backdrop-filter:blur(15px);
+    display:none;
+}
+
+.algo-title { text-align:center; font-size:22px; margin-bottom:10px; }
+
+input,textarea,select {
+    width:100%;
+    margin:8px 0;
+    padding:10px;
+    border-radius:8px;
+    border:none;
+    background:#1a1a1a;
+    color:white;
+}
+
+button {
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    background:white;
+    color:black;
+    border:none;
+    border-radius:8px;
+}
+
+.back {
+    background:transparent;
+    color:white;
+    border:1px solid white;
+}
+
+.result {
+    margin-top:10px;
+    padding:10px;
+    background:#111;
+    border-radius:8px;
+}
+
+.error { color:#ff6b6b; }
+
+table { width:100%; border-collapse:collapse; margin-top:10px; }
+td { border:1px solid #444; padding:8px; text-align:center; }
+
+.explain {
+    margin-top: 10px;
+    font-size: 14px;
+    color: #ccc;
+    white-space: pre-line;   
+    line-height: 1.6;        
+}
+/* ===== CURSOR EFFECT ===== */
+.cursor {
+    position: fixed;
+    width: 12px;
+    height: 12px;
+    background: #00d4ff;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 999;
+    box-shadow: 0 0 10px #00d4ff, 0 0 20px #00d4ff;
+    transition: transform 0.05s linear;
+}
+
+.trail {
+    position: fixed;
+    width: 6px;
+    height: 6px;
+    background: #00d4ff;
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: 0.6;
+    z-index: 998;
+}
+</style>
+</head>
+<body>
+<div class="cursor" id="cursor"></div>
+<!-- SOLAR SYSTEM -->
+<div class="solar-system">
+    <div class="sun"></div>
+
+    <div class="orbit" style="width:200px;height:200px;"></div>
+    <div class="orbit" style="width:300px;height:300px;"></div>
+    <div class="orbit" style="width:400px;height:400px;"></div>
+    <div class="orbit" style="width:520px;height:520px;"></div>
+
+    <div class="planet p1"></div>
+    <div class="planet p2"></div>
+    <div class="planet p3"></div>
+    <div class="planet p4"></div>
+</div>
+
+<!-- HOME -->
+<div id="home" class="home">
+<h3 style="text-align:center;">Choose an algorithm from below</h3>
+
+<div class="card" onclick="openAlgo('vig')"><h2>Vigenère Cipher</h2></div>
+<div class="card" onclick="openAlgo('row')"><h2>Row Transposition</h2></div>
+<div class="card" onclick="openAlgo('rsa')"><h2>RSA Algorithm</h2></div>
+</div>
+
+<!-- VIG -->
+<div id="vig" class="container">
+<div class="algo-title">Vigenère Cipher</div>
+<button class="back" onclick="goBack()">← Back</button>
+
+<textarea id="vigText" placeholder="Enter only alphabets"></textarea>
+<input id="vigKey" placeholder="Key (alphabets only)">
+<select id="vigMode">
+<option value="encrypt">Encrypt</option>
+<option value="decrypt">Decrypt</option>
+</select>
+
+<button onclick="runVigenere()">Run</button>
+
+<div class="error" id="vigError"></div>
+<div class="result" id="vigResult"></div>
+<div class="explain" id="vigExplain"></div>
+</div>
+
+<!-- ROW -->
+<div id="row" class="container">
+<div class="algo-title">Row Transposition Cipher</div>
+<button class="back" onclick="goBack()">← Back</button>
+
+<textarea id="rowText" placeholder="Enter text"></textarea>
+<input id="rowKey" placeholder="Enter key (alphabets only)">
+
+<select id="rowMode">
+<option value="encrypt">Encrypt</option>
+<option value="decrypt">Decrypt</option>
+</select>
+
+<button onclick="runRow()">Run</button>
+
+<div class="error" id="rowError"></div>
+<div class="result" id="rowResult"></div>
+<div id="rowTable" class="result"></div>
+<div class="explain" id="rowExplain"></div>
+</div>
+
+<!-- RSA -->
+<div id="rsa" class="container">
+<div class="algo-title">RSA Algorithm</div>
+<button class="back" onclick="goBack()">← Back</button>
+
+<input id="p" placeholder="Prime number p">
+<input id="q" placeholder="Prime number q">
+<input id="msg" placeholder="Message (number)">
+
+<button onclick="runRSA()">Run RSA</button>
+
+<div class="error" id="rsaError"></div>
+<div class="result" id="rsaResult"></div>
+<div class="explain" id="rsaExplain"></div>
+</div>
+<script>
+
+/* ===== STARS ===== */
+for(let i=0;i<100;i++){
+    let s=document.createElement("div");
+    s.className="star";
+    s.style.top=Math.random()*100+"vh";
+    s.style.left=Math.random()*100+"vw";
+    document.body.appendChild(s);
+}
+
+/* ===== NAV ===== */
+function openAlgo(id){
+    document.getElementById("home").style.display="none";
+    document.getElementById(id).style.display="block";
+}
+
+function goBack(){
+    document.querySelectorAll('.container').forEach(c=>c.style.display="none");
+    document.getElementById("home").style.display="flex";
+}
+
+/* ===== TYPE EFFECT ===== */
+function typeEffect(el, text){
+    el.innerText="";
+    let i=0;
+    let interval=setInterval(()=>{
+        el.innerText+=text[i];
+        i++;
+        if(i>=text.length) clearInterval(interval);
+    },10);
+}
+
+/* ===== VIGENERE ===== */
+function runVigenere(){
+    let text=vigText.value.toUpperCase();
+    let key=vigKey.value.toUpperCase();
+    let mode=vigMode.value;
+
+    if(!text.match(/^[A-Z]+$/) || !key.match(/^[A-Z]+$/)){
+        vigError.innerText="Enter alphabets only";
+        return;
+    }
+
+    let res="", exp="", k=0;
+
+    for(let i=0;i<text.length;i++){
+        let shift=key.charCodeAt(k%key.length)-65;
+        if(mode==="decrypt") shift=-shift;
+
+        let out=String.fromCharCode((text.charCodeAt(i)-65+shift+26)%26+65);
+        res+=out;
+
+        exp+=`${text[i]} + ${key[k%key.length]} → ${out}\n`;
+        k++;
+    }
+
+    vigResult.innerText=res;
+    typeEffect(vigExplain, exp+"\nFinal Output: "+res);
+}
+
+/* ===== ROW TRANSPOSITION ===== */
+function runRow(){
+
+    let text=rowText.value.replace(/ /g,'').toUpperCase();
+    let keyInput=rowKey.value.toUpperCase().replace(/[^A-Z]/g,'');
+    let mode=rowMode.value;
+
+    if(text==="" || keyInput===""){
+        rowError.innerText="Enter text and key";
+        return;
+    }
+
+    let keyArr=keyInput.split('');
+
+    let arr=keyArr.map((c,i)=>({c,i}));
+
+    let sorted=[...arr].sort((a,b)=>{
+        if(a.c<b.c) return -1;
+        if(a.c>b.c) return 1;
+        return a.i-b.i;
+    });
+
+    let order=new Array(arr.length);
+    sorted.forEach((item,i)=> order[item.i]=i+1);
+
+    let cols=order.length;
+    let rows=Math.ceil(text.length/cols);
+
+    let grid=Array.from({length:rows},()=>Array(cols).fill(''));
+    let result="";
+    let index=0;
+
+    if(mode==="encrypt"){
+
+        for(let r=0;r<rows;r++){
+            for(let c=0;c<cols;c++){
+                grid[r][c]=text[index]||'X';
+                index++;
+            }
+        }
+
+        for(let n=1;n<=cols;n++){
+            let col=order.indexOf(n);
+            for(let r=0;r<rows;r++){
+                result+=grid[r][col];
+            }
+        }
+
+    } else {
+
+        for(let n=1;n<=cols;n++){
+            let col=order.indexOf(n);
+            for(let r=0;r<rows;r++){
+                grid[r][col]=text[index++]||'';
+            }
+        }
+
+        for(let r=0;r<rows;r++){
+            for(let c=0;c<cols;c++){
+                result+=grid[r][c];
+            }
+        }
+    }
+
+    /* TABLE */
+    let table="<table>";
+    grid.forEach(r=>{
+        table+="<tr>";
+        r.forEach(c=>table+=`<td>${c}</td>`);
+        table+="</tr>";
+    });
+    table+="</table>";
+
+    rowTable.innerHTML=table;
+    rowResult.innerText=result;
+
+   let exp = "";
+
+exp += "🔑 ORIGINAL KEY\n";
+exp += keyArr.join(" ") + "\n\n";
+
+exp += "🔽 SORTED KEY\n";
+exp += sorted.map(x=>x.c).join(" ") + "\n\n";
+
+exp += "📊 KEY ORDER\n";
+exp += order.join(" ") + "\n\n";
+
+exp += "🧩 MATRIX\n";
+grid.forEach(r => exp += r.join(" ") + "\n");
+
+exp += "\n✅ FINAL OUTPUT: " + result;
+
+typeEffect(rowExplain, exp);
+}
+
+/* ===== RSA ===== */
+function isPrime(n){
+    if(n<2) return false;
+    for(let i=2;i*i<=n;i++) if(n%i===0) return false;
+    return true;
+}
+
+function gcd(a,b){ return b===0?a:gcd(b,a%b); }
+
+function modPow(b,e,m){
+    let r=1; b%=m;
+    while(e>0){
+        if(e%2) r=(r*b)%m;
+        e=Math.floor(e/2);
+        b=(b*b)%m;
+    }
+    return r;
+}
+
+function runRSA(){
+
+    let pVal=+p.value;
+    let qVal=+q.value;
+    let m=+msg.value;
+
+    if(!isPrime(pVal) || !isPrime(qVal)){
+        rsaError.innerText="p and q must be prime";
+        return;
+    }
+
+    if(pVal===qVal){
+        rsaError.innerText="p and q must be different";
+        return;
+    }
+
+    if(isNaN(m)){
+        rsaError.innerText="Enter numeric message";
+        return;
+    }
+
+    let n=pVal*qVal;
+    let phi=(pVal-1)*(qVal-1);
+
+    let e=2;
+    while(e<phi && gcd(e,phi)!==1) e++;
+
+    let d=1;
+    for(let i=1;i<phi;i++){
+        if((e*i)%phi===1){ d=i; break; }
+    }
+
+    let enc=modPow(m,e,n);
+    let dec=modPow(enc,d,n);
+
+    rsaResult.innerText=`Encrypted: ${enc} | Decrypted: ${dec}`;
+
+   let exp = 
+`🔢 INPUT
+p = ${pVal}, q = ${qVal}
+
+📦 CALCULATIONS
+n = ${n}
+φ(n) = ${phi}
+
+🔑 KEYS
+e = ${e}
+d = ${d}
+
+🔐 ENCRYPTION
+${m}^${e} mod ${n} = ${enc}
+
+🔓 DECRYPTION
+${enc}^${d} mod ${n} = ${dec}`;
+
+    typeEffect(rsaExplain, exp);
+}
+/* ===== CURSOR ANIMATION ===== */
+
+const cursor = document.getElementById("cursor");
+
+document.addEventListener("mousemove", e => {
+
+   cursor.style.left = (e.clientX - 6) + "px";
+   cursor.style.top = (e.clientY - 6) + "px";
+
+    let trail = document.createElement("div");
+    trail.className = "trail";
+
+    trail.style.left = e.clientX + "px";
+    trail.style.top = e.clientY + "px";
+
+    document.body.appendChild(trail);
+
+    setTimeout(() => {
+        trail.remove();
+    }, 300);
+});
+
+</script>
+
+</body>
+</html>
+
